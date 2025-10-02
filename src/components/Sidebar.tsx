@@ -17,19 +17,21 @@ interface SidebarProps {
     lastName: string;
     role: string;
   };
+  currentPage: string;
+  onNavigate: (page: string) => void;
   onLogout: () => void;
 }
 
-export const Sidebar: React.FC<SidebarProps> = ({ user, onLogout }) => {
+export const Sidebar: React.FC<SidebarProps> = ({ user, currentPage, onNavigate, onLogout }) => {
   const menuItems = [
-    { icon: Activity, label: 'Overview', active: true },
-    { icon: Calendar, label: 'Appointment', active: false },
-    { icon: UserCheck, label: 'My Patient', active: false },
-    { icon: Clock, label: 'Schedule Timings', active: false },
-    { icon: CreditCard, label: 'Payments', active: false },
-    { icon: MessageSquare, label: 'Message', active: false },
-    { icon: FileText, label: 'Blog', active: false },
-    { icon: Settings, label: 'Settings', active: false },
+    { icon: Activity, label: 'Overview', page: 'overview' },
+    { icon: Calendar, label: 'Appointment', page: 'appointments' },
+    { icon: UserCheck, label: 'My Patient', page: 'patients' },
+    { icon: Clock, label: 'Schedule Timings', page: 'schedule' },
+    { icon: CreditCard, label: 'Payments', page: 'payments' },
+    { icon: MessageSquare, label: 'Message', page: 'messages' },
+    { icon: FileText, label: 'Blog', page: 'blog' },
+    { icon: Settings, label: 'Settings', page: 'settings' },
   ];
 
   return (
@@ -63,9 +65,11 @@ export const Sidebar: React.FC<SidebarProps> = ({ user, onLogout }) => {
         <nav style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
           {menuItems.map((item, index) => {
             const Icon = item.icon;
+            const isActive = currentPage === item.page;
             return (
               <button
                 key={index}
+                onClick={() => onNavigate(item.page)}
                 style={{
                   width: '100%',
                   display: 'flex',
@@ -77,27 +81,27 @@ export const Sidebar: React.FC<SidebarProps> = ({ user, onLogout }) => {
                   transition: 'all 0.2s',
                   border: 'none',
                   cursor: 'pointer',
-                  background: item.active 
+                  background: isActive 
                     ? 'linear-gradient(135deg, #1e293b 0%, #334155 100%)'
                     : 'transparent',
-                  color: item.active ? 'white' : '#6b7280',
-                  fontWeight: item.active ? '500' : '400'
+                  color: isActive ? 'white' : '#6b7280',
+                  fontWeight: isActive ? '500' : '400'
                 }}
                 onMouseEnter={(e) => {
-                  if (!item.active) {
+                  if (!isActive) {
                     e.currentTarget.style.backgroundColor = '#f9fafb';
                     e.currentTarget.style.color = '#111827';
                   }
                 }}
                 onMouseLeave={(e) => {
-                  if (!item.active) {
+                  if (!isActive) {
                     e.currentTarget.style.backgroundColor = 'transparent';
                     e.currentTarget.style.color = '#6b7280';
                   }
                 }}
               >
-                <Icon style={{ width: '20px', height: '20px', color: item.active ? 'white' : '#9ca3af' }} />
-                <span style={{ fontSize: '14px', color: item.active ? 'white' : 'inherit' }}>
+                <Icon style={{ width: '20px', height: '20px', color: isActive ? 'white' : '#9ca3af' }} />
+                <span style={{ fontSize: '14px', color: isActive ? 'white' : 'inherit' }}>
                   {item.label}
                 </span>
               </button>

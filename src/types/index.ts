@@ -67,3 +67,16 @@ export interface TodayAppointment {
   status: 'Confirmed' | 'Pending' | 'Cancelled' | 'Completed';
   duration: string;
 }
+
+export interface WeeklyAppointment {
+  id: string;
+  patientId: string;
+  patientName: string;
+  patientAvatar?: string;
+  date: string;
+  startTime: string;
+  endTime: string;
+  type: 'Clinic Consulting' | 'Video Consulting' | 'Follow-up' | 'New Patient';
+  status: 'Confirmed' | 'Pending' | 'Cancelled' | 'Completed';
+  notes?: string;
+}

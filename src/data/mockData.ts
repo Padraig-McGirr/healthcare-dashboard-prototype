@@ -1,5 +1,5 @@
-import type { Patient, BloodworkData, User, TodayAppointment } from '../types';
-import { subMonths, format } from 'date-fns';
+import type { Patient, BloodworkData, User, TodayAppointment, WeeklyAppointment } from '../types';
+import { subMonths, format, startOfWeek, addDays, addHours, setHours, setMinutes } from 'date-fns';
 
 // Mock bloodwork data generator
 const generateBloodworkData = (patientId: string, gender: 'Male' | 'Female' | 'Other', months: number = 6): BloodworkData[] => {
@@ -313,6 +313,70 @@ export const mockAppointmentRequests = [
     requestedAt: '2024-01-15T11:10:00Z'
   }
 ];
+
+// Generate weekly appointments
+const generateWeeklyAppointments = (): WeeklyAppointment[] => {
+  const appointments: WeeklyAppointment[] = [];
+  const weekStart = startOfWeek(new Date(), { weekStartsOn: 1 }); // Start on Monday
+  
+  const appointmentTypes: Array<'Clinic Consulting' | 'Video Consulting' | 'Follow-up' | 'New Patient'> = [
+    'Clinic Consulting', 'Video Consulting', 'Follow-up', 'New Patient'
+  ];
+  
+  // Fixed time slots to avoid overlaps
+  const availableTimeSlots = [8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18]; // 8 AM to 6 PM
+
+  // Generate appointments for each day of the week (Monday to Sunday)
+  for (let dayIndex = 0; dayIndex < 7; dayIndex++) {
+    const currentDay = addDays(weekStart, dayIndex);
+    const dayDateString = format(currentDay, 'yyyy-MM-dd');
+    
+    // Track used time slots for this day to prevent overlaps
+    const usedTimeSlots = new Set<number>();
+    
+    // Fewer appointments on weekends
+    const isWeekend = dayIndex === 5 || dayIndex === 6; // Saturday or Sunday
+    const maxAppointments = isWeekend ? 2 : 4; // Max 2 on weekends, 4 on weekdays
+    const dayAppointments = Math.floor(Math.random() * maxAppointments) + 1;
+    
+    for (let i = 0; i < dayAppointments; i++) {
+      // Find available time slot
+      const availableSlots = availableTimeSlots.filter(slot => !usedTimeSlots.has(slot));
+      if (availableSlots.length === 0) break; // No more available slots
+      
+      const selectedHour = availableSlots[Math.floor(Math.random() * availableSlots.length)];
+      usedTimeSlots.add(selectedHour);
+      
+      const patient = mockPatients[Math.floor(Math.random() * mockPatients.length)];
+      const appointmentType = appointmentTypes[Math.floor(Math.random() * appointmentTypes.length)];
+      
+      // Set appointment duration based on type
+      const duration = appointmentType === 'New Patient' ? 60 : 
+                      appointmentType === 'Follow-up' ? 30 : 45;
+      
+      const startTime = setMinutes(setHours(currentDay, selectedHour), 0);
+      const endTime = addHours(startTime, duration / 60);
+      
+      appointments.push({
+        id: `wk-apt-${dayIndex}-${i}`,
+        patientId: patient.id,
+        patientName: `${patient.firstName} ${patient.lastName}`,
+        patientAvatar: patient.avatar,
+        date: dayDateString,
+        startTime: format(startTime, 'HH:mm'),
+        endTime: format(endTime, 'HH:mm'),
+        type: appointmentType,
+        status: Math.random() > 0.8 ? 'Pending' : 'Confirmed',
+        notes: appointmentType === 'New Patient' ? 'Initial consultation' : 
+               appointmentType === 'Follow-up' ? 'Follow-up visit' : undefined
+      });
+    }
+  }
+  
+  return appointments.sort((a, b) => `${a.date} ${a.startTime}`.localeCompare(`${b.date} ${b.startTime}`));
+};
+
+export const mockWeeklyAppointments: WeeklyAppointment[] = generateWeeklyAppointments();
 
 // Helper function to get recent bloodwork for all patients
 export const getRecentBloodwork = (): BloodworkData[] => {

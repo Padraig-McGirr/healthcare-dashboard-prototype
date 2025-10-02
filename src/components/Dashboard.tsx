@@ -1,11 +1,12 @@
 import React, { useState } from 'react';
-import type { Patient, User } from '../types';
+import type { Patient, User, WeeklyAppointment } from '../types';
 import { Sidebar } from './Sidebar';
 import { PatientList } from './PatientList';
 import { PatientDetail } from './PatientDetail';
 import { TodayAppointments } from './TodayAppointments';
 import { AppointmentRequest } from './AppointmentRequest';
-import { mockTodayAppointments, mockAppointmentRequests } from '../data/mockData';
+import { AppointmentsPage } from './AppointmentsPage';
+import { mockTodayAppointments, mockAppointmentRequests, mockWeeklyAppointments } from '../data/mockData';
 import { 
   Activity, 
   Users, 
@@ -25,6 +26,18 @@ interface DashboardProps {
 
 export const Dashboard: React.FC<DashboardProps> = ({ user, patients, onLogout }) => {
   const [selectedPatient, setSelectedPatient] = useState<Patient | null>(null);
+  const [currentPage, setCurrentPage] = useState<string>('overview');
+  const [appointments, setAppointments] = useState<WeeklyAppointment[]>(mockWeeklyAppointments);
+
+  const addAppointment = (newAppointment: Omit<WeeklyAppointment, 'id'>) => {
+    const appointment: WeeklyAppointment = {
+      ...newAppointment,
+      id: `custom-${Date.now()}-${Math.random().toString(36).substr(2, 9)}`
+    };
+    setAppointments(prev => [...prev, appointment].sort((a, b) => 
+      `${a.date} ${a.startTime}`.localeCompare(`${b.date} ${b.startTime}`)
+    ));
+  };
 
   const stats = {
     totalPatients: patients.length,
@@ -65,7 +78,12 @@ export const Dashboard: React.FC<DashboardProps> = ({ user, patients, onLogout }
     >
       {/* Left Sidebar - Fixed Width */}
       <div style={{ flexShrink: 0, width: '256px' }}>
-        <Sidebar user={user} onLogout={onLogout} />
+        <Sidebar 
+          user={user} 
+          currentPage={currentPage}
+          onNavigate={setCurrentPage}
+          onLogout={onLogout} 
+        />
       </div>
 
       {/* Main Content Area - Full Width */}
@@ -187,6 +205,10 @@ export const Dashboard: React.FC<DashboardProps> = ({ user, patients, onLogout }
               patient={selectedPatient} 
               onBack={() => setSelectedPatient(null)} 
             />
+          </div>
+        ) : currentPage === 'appointments' ? (
+          <div style={{ flex: 1, padding: '32px', width: '100%' }}>
+            <AppointmentsPage appointments={appointments} onAddAppointment={addAppointment} />
           </div>
         ) : (
           <div style={{ flex: 1, padding: '32px', width: '100%' }}>
